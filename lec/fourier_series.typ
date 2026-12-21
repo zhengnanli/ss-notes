@@ -338,6 +338,19 @@ $
   x(t - t_0) #fspair e^(-j k omega_0 t_0) a_k
 $
 
+// Quiz 3, problem 4 (question/quiz3.typ and question/bank.typ, fourier_series_half_wave_symmetry).
+#example("Half-wave symmetry", breakable: false)[
+  #set math.equation(numbering: none)
+  Let $f(t)$ be a periodic signal of period 1. It has _half-wave symmetry_ if $f(t-1\/2) = -f(t)$. For example, $f(t) = sin(2 pi t)$ has half-wave symmetry. Suppose $f(t)$ has this symmetry and its Fourier series coefficients are $a_k$. Show that $a_k = 0$ if $k$ is even.
+
+  *Solution.* Compute the coefficient of $f(t-1\/2)$ in two ways. Half-wave symmetry gives $-a_k$. The time-shifting property with $omega_0 = 2 pi$ gives $e^(-j k pi) a_k$. Equating them yields
+  #eqalt(
+    "Minus a sub k equals minus one to the k times a sub k. For even k this means twice a sub k is zero.",
+    $ -a_k = (-1)^k a_k quad => quad (1 + (-1)^k) a_k = 0. $,
+  )
+  For even $k$, this reduces to $2 a_k = 0$. In particular, $a_0 = 0$, as expected because the two halves of each period cancel in the average.
+]
+
 === Frequency Shifting
 
 Multiplying $x(t)$ by the harmonic $e^(j M omega_0 t)$, with $M$ an integer, keeps the period $T$ and shifts the coefficients by $M$:
@@ -415,6 +428,24 @@ $
   1/T integral_T |x(t)|^2 "d"t = sum_(k = -infinity)^infinity |a_k|^2
 $
 It states that the average power of the signal over one period equals the sum of the powers $|a_k|^2$ carried by its individual harmonics.
+
+// Quiz 3, version 045, question 6 (bubblesheets/exams/quiz3.toml, fs_autocorrelation).
+#example("Autocorrelation from the Fourier coefficients")[
+  #set math.equation(numbering: none)
+  The periodic signal $x(t) = 1 + 4 cos(2 pi t) + 8 sin(3 pi t)$ has fundamental period $T$. What is its time autocorrelation $R(tau) = 1/T integral_T x(t) x(t + tau) dif t$?
+
+  *Solution.* The two tones are harmonics $2$ and $3$ of $omega_0 = pi$, so $T = 2$. Euler's formula gives $a_0 = 1$, $a_(plus.minus 2) = 2$, $a_3 = -4j$, and $a_(-3) = 4j$.
+
+  Write the first factor as $x^*(t)$ since $x(t)$ is real. A term from $x^*(t)$ with index $k$ and one from $x(t+tau)$ with index $m$ give a factor $e^(j(m-k)omega_0 t)$. Its average is zero unless $m=k$. The surviving terms give
+  #eqalt(
+    "The autocorrelation is the Fourier series with coefficients equal to the squared magnitudes of a sub k. Here it is one plus eight cosine of two pi tau plus thirty-two cosine of three pi tau.",
+    $
+      R(tau) &= 1/T integral_0^T x^*(t) x(t+tau) "d"t = sum_k |a_k|^2 e^(j k omega_0 tau) \
+             &= 1 + 8 cos(2 pi tau) + 32 cos(3 pi tau).
+    $,
+  )
+  At zero lag, $R(0) = 41$. This agrees with the average power $1 + 4^2\/2 + 8^2\/2$.
+]
 
 We summarize the properties below in a table.
 
@@ -767,6 +798,28 @@ $
   sum_(r = -infinity)^n x[r] #fspair 1/(1 - e^(-j k (2 pi)/N)) a_k, quad k != 0, plus.minus N, plus.minus 2 N, dots.c
 $
 At $k = 0, plus.minus N, dots.c$ the factor $1 - e^(-j k (2 pi)/N)$ vanishes, and $b_0$, the average of $y[n]$, is the undetermined constant of summation.
+
+// Homework 5, problem 3 and Homework 6, problem 1 (question/bank.typ, fourier_series_dt_box_first_difference).
+#example("Finding a pulse train's coefficients from its two edges", breakable: false)[
+  #set math.equation(numbering: none)
+  Let $x[n]$ be a periodic signal with fundamental period $N=10$ and Fourier series coefficients $a_k$. Let $g[n] = x[n] - x[n-1]$. One period of $x[n]$ is
+  #eqalt(
+    "x of n equals one from n equals zero through seven and zero at eight and nine.",
+    $ x[n] = cases(1 & quad 0 <= n <= 7, 0 & quad 8 <= n <= 9.) $,
+  )
+  - Show that $g[n]$ has a fundamental period of 10.
+  - Determine the Fourier series coefficients of $g[n]$.
+  - Using the Fourier series coefficients of $g[n]$ and the first-difference property, determine $a_k$ for $k != 0$.
+
+  *Solution.* At the start of the period, $x[-1]=x[9]=0$, so $g[0]=1$. At the falling edge $g[8]=-1$. All other differences in the period vanish. The positive edge occurs only once every ten samples, so the fundamental period of $g[n]$ is ten.
+
+  Let $q_k = e^(-j 2 pi k\/10)$. Only two terms enter the analysis sum for $g[n]$. By the first-difference property,
+  #eqalt(
+    "The coefficients b sub k of the difference equal one minus q sub k to the eighth, divided by ten. Dividing by one minus q sub k gives a sub k for indices one through nine.",
+    $ b_k = (1-q_k^8)/10 = (1-q_k) a_k quad => quad a_k = (1-q_k^8)/(10(1-q_k)), quad k=1, dots, 9. $,
+  )
+  At $k=0$ we would divide by zero. Differencing removes any constant, so take the average directly from the pulse, $a_0 = 8\/10$. These ten coefficients repeat every ten indices.
+]
 
 #note("Properties of Discrete-Time Fourier Series")[
   #align(center)[

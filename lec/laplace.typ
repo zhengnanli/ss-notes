@@ -242,6 +242,20 @@ $
   integral_RR x(t - t_0) e^(-s t) "d"t = integral_RR x(tau) e^(-s (tau + t_0)) "d"tau = e^(-s t_0) X(s)
 $
 The factor $e^(-s t_0)$ is finite for every $s$, so it does not change where the integral converges. #qed
+
+// Final exam, version 045, question 8 (bubblesheets/exams/fnl.toml, laplace_time_shift).
+#example("An exponential with a delayed step")[
+  #set math.equation(numbering: none)
+  What is the Laplace transform, with its ROC, of $x(t) = e^(-3 t) u(t - 2)$?
+
+  *Solution.* The step turns on at $t=2$. By that time the exponential has decayed to $e^(-6)$. Writing both factors in terms of $t-2$ lets us apply the time-shifting property.
+  #eqalt(
+    "The signal is e to the minus six times a delay of two applied to the right-sided exponential e to the minus three t. Its transform is e to the minus six times e to the minus two s over s plus three, with real part of s greater than minus three.",
+    $ x(t) = e^(-6) e^(-3(t-2)) u(t-2) #lpair X(s) = (e^(-6) e^(-2s))/(s+3), quad Re{s} > -3. $,
+  )
+  Direct integration confirms the factor $e^(-6)$ and the ROC. The integral $integral_2^infinity e^(-(s+3)t) "d"t$ converges for $Re{s+3} > 0$ and equals $e^(-2(s+3))\/(s+3)$.
+]
+
 #block(sticky: true)[- Shifting in the $s$-Domain:]
 $
   e^(s_0 t) x(t) #lpair X(s - s_0), quad "ROC" = R + Re{s_0}
@@ -645,3 +659,24 @@ $
     $
 ]
 
+// Make-up exam, version 045, question 8 (bubblesheets/exams/fnlm.toml, laplace_rlc_behavior).
+#example("Damping in the series RLC circuit", breakable: false)[
+  #set math.equation(numbering: none)
+  The lecture's series RLC circuit, at initial rest, with input $v_S (t)$ and output $v_C (t)$, has $H(s) = 1 \/ (L C s^2 + R C s + 1)$. Take $L = 1$ H and $C = 1/9$ F, and turn the resistance down from $R = 10 space Omega$ to $R = 0$. Let $h(t)$ be the impulse response at each $R$. Which statement is true?
+
+  #set enum(numbering: "(A)")
+  + Below $R = 6 space Omega$ the poles are real and $h(t)$ does not oscillate. Above it, $h(t)$ oscillates.
+  + As $R$ falls below $6 space Omega$, the envelope of $h(t)$ decays faster, since the time constant $R C$ shrinks.
+  + At $R = 0$ the poles are $plus.minus j 3$, and $h(t) = 3 sin(3 t) u(t)$ never decays. The circuit is not BIBO stable.
+  + As $R$ falls from $10 space Omega$ to $0$, the poles stay real and move right toward $0$, so $h(t)$ never oscillates.
+  + For every $R$ below $6 space Omega$, $h(t)$ oscillates at $3$ rad/s. $R$ only sets how fast its envelope decays.
+
+  *Solution.* Substituting $L=1$ and $C=1\/9$ gives a quadratic denominator. Its roots are the poles.
+  #eqalt(
+    "The system function is nine divided by s squared plus R s plus nine. The poles are minus R over two plus or minus the square root of R squared over four minus nine.",
+    $ H(s) = 9/(s^2 + R s + 9), quad s_(1,2) = -R/2 plus.minus sqrt(R^2/4 - 9). $,
+  )
+  At $R=10$ the poles are $-1$ and $-9$. They meet at $-3$ when $R=6$. For $0 < R < 6$ the poles form a complex conjugate pair. The response oscillates at $sqrt(9 - R^2\/4)$ rad/s inside the envelope $e^(-R t\/2)$, which decays more slowly as $R$ decreases.
+
+  At $R=0$ the poles reach $plus.minus j 3$. Inverting $9\/(s^2+9)$ gives $h(t) = 3 sin(3t) u(t)$. Its absolute integral diverges, so the circuit loses BIBO stability. *Statement C is true.*
+]

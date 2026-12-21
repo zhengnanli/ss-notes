@@ -599,6 +599,19 @@ We then have
   $ y(t) = 1/(b-a) (e^(-a t) u(t) - e^(-b t) u(t)) $
 ]
 
+// Quiz 3, version 045, question 5 (bubblesheets/exams/quiz3.toml, ctft_conv_scaling).
+#example("Scaling and shifting both inputs to a convolution")[
+  #set math.equation(numbering: none)
+  Let $y(t) = x(t) star h(t)$, where $star$ denotes convolution. In terms of $y$, what is $g(t) = x(2 t - 1) star h(2 t - 3)$?
+
+  *Solution.* Write the arguments as $2(t-1\/2)$ and $2(t-3\/2)$. The delays are $1\/2$ and $3\/2$. Each time compression contributes a factor of $1\/2$ to the transform. Multiplying the two transforms gives
+  #eqalt(
+    "G of j omega is one quarter times e to the minus j two omega times Y of j omega over two.",
+    $ G(j omega) = (e^(-j omega\/2)/2 X(j omega\/2)) (e^(-j 3 omega\/2)/2 H(j omega\/2)) = 1/4 e^(-j 2 omega) Y(j omega\/2). $,
+  )
+  The transform of $y(2t)$ already includes one factor of $1\/2$. The remaining factor scales the amplitude, and the phase delays the result by two. Thus $g(t) = 1/2 y(2(t-2)) = 1/2 y(2t-4)$.
+]
+
 == The Multiplication Property
 
 The convolution property has a dual: multiplication in the time domain corresponds to convolution in the frequency domain. Let $z(t) = x(t) y(t)$. Replacing $x(t)$ by its inverse Fourier transform, written with the dummy frequency variable $theta$, gives
@@ -628,6 +641,63 @@ Note that $omega$ is the variable of the result, and $theta$ is integrated out; 
   )
 ]
 The factor $1\/(2 pi)$ comes from the $1\/(2 pi)$ in the synthesis equation; it would disappear if we used frequency $f$ in hertz, where $x(t) y(t) #ftpair X(f) star Y(f)$.
+
+// Homework 6, problem 8 (question/bank.typ, ctft_product_of_sincs).
+#example("The spectrum of a product of sinc functions")[
+  #set math.equation(numbering: none)
+  Determine the Fourier transform of the signal
+  #eqalt(
+    "x of t equals sine of t times sine of t over two, divided by pi t squared.",
+    $ x(t) = (sin(t) sin(t/2))/(pi t^2). $,
+  )
+
+  *Solution.* Write $p_W(t) = sin(W t) \/ (pi t)$, so $x(t) = pi p_1(t) p_(1\/2)(t)$. Each $p_W$ has a rectangular spectrum of height one on #box[$|omega| < W$] and zero outside.
+
+  Let $P_W$ be the transform of $p_W$. The multiplication property gives
+  #eqalt(
+    "X of j omega equals pi over two pi times the convolution of the two rectangles. This is one half the integral from minus one to one of the narrower rectangle evaluated at omega minus theta.",
+    $ X(j omega) = pi/(2 pi) integral_(-infinity)^infinity P_1(j theta) P_(1\/2)(j(omega-theta)) dif theta
+      = 1/2 integral_(-1)^1 P_(1\/2)(j(omega-theta)) dif theta. $,
+  )
+  The remaining integrand equals one where $|omega - theta| < 1\/2$. Thus $X(j omega)$ is half the length of the overlap of $[-1,1]$ and #box[$[omega-1\/2, omega+1\/2]$].
+
+  The narrower interval fits entirely inside the wider one until $|omega| = 1\/2$. Then the overlap shrinks to zero at $|omega| = 3\/2$, as shown in @fig-sinc-product.
+  #eqalt(
+    "The spectrum equals one half for absolute omega up to one half. It falls linearly to zero at absolute omega three halves and is zero beyond.",
+    $ X(j omega) = 1/2 cases(
+      1 & quad |omega| <= 1\/2,
+      3\/2 - |omega| & quad 1\/2 < |omega| < 3\/2,
+      0 & quad |omega| >= 3\/2.
+    ) $,
+  )
+  #let overlap(w) = calc.max(0, calc.min(1, w + 0.5) - calc.max(-1, w - 0.5))
+  #let ws = (-2, -1.5, -0.5, 0.5, 1.5, 2)
+  #cdiagram(
+    alt: "A symmetric trapezoid with corners at minus three halves, minus one half, one half, and three halves. The plateau has height one half.",
+    caption: [Spectrum of $pi p_1(t) p_(1\/2)(t)$. At $omega = 1$ the overlap has length $1\/2$, so the height is $1\/4$.],
+    title: $X(j omega)$, xlabel: $omega$, width: 10cm, height: 2.8cm,
+    xlim: (-2, 2), ylim: (-0.2, 0.65),
+    xaxis: (ticks: ((-1.5, $-3\/2$), (-0.5, $-1\/2$), (0.5, $1\/2$), (1.5, $3\/2$))),
+    yaxis: (ticks: (0.5,)),
+    lq.plot(ws, ws.map(w => overlap(w) / 2), mark: none, stroke: series-stroke(0)),
+    lq.place(-0.18, 0.62, align: center, plabel[$1\/2$]),
+  ) <fig-sinc-product>
+]
+
+// Final exam, version 045, question 17 (bubblesheets/exams/fnl.toml, ctft_am_demod).
+#example("A phase error in an AM receiver", breakable: false)[
+  #set math.equation(numbering: none)
+  A message $m(t)$ is band-limited, with $M(j omega) = 0$ for $|omega| > W$. It is sent as $x(t) = m(t) cos(omega_c t)$, with $omega_c$ far above $W$. The receiver multiplies $x(t)$ by its own carrier $cos(omega_c t + pi \/ 3)$, which is off in phase by $pi \/ 3$, then applies an ideal lowpass filter that passes $|omega| < omega_c$ with gain $1$ and blocks the rest. What is the filter output $y(t)$?
+
+  *Solution.* Let $phi = pi\/3$ denote the phase error. The product-to-sum identity gives
+  #eqalt(
+    "The product is one half m of t times cosine phi, plus one half m of t times cosine of twice the carrier frequency times t plus phi.",
+    $ x(t) cos(omega_c t + phi) = 1/2 m(t) cos phi + 1/2 m(t) cos(2 omega_c t + phi). $,
+  )
+  The first term occupies $|omega| <= W$. The second has copies of the message spectrum centered at $plus.minus 2 omega_c$. Their nearest edges are at $|omega| = 2 omega_c - W > omega_c$, so the filter removes both copies.
+
+  The output is $y(t) = 1/2 cos(phi) m(t) = 1/4 m(t)$, since $cos(pi\/3) = 1\/2$.
+]
 
 == (optional) Linear Phase and Group Delay <sec-group-delay>
 

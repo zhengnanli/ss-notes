@@ -77,6 +77,32 @@ $
 - $EE{g(X)} = integral_RR g(x) f_X (x) "d"x$.
 - Variance $sigma_X^2 = EE{|X - m_X|^2}$.
 
+// Final exam, version 045, question 18 (bubblesheets/exams/fnl.toml, random_bits_fir).
+#example("Filtering independent bits", breakable: false)[
+  #set math.equation(numbering: none)
+  A random bit stream $x[n]$ has independent samples, each equal to $1$ with probability $1/4$ and $0$ otherwise. It passes through the LTI system
+  #eqalt(
+    "The output equals three times the current bit minus the previous bit.",
+    $ y[n] = 3 x[n] - x[n - 1]. $,
+  )
+  What are the PMF of $y[n]$ (the probability of each value it can take), its mean, and its variance?
+
+  *Solution.* Each pair of bits gives a different output. Independence lets us multiply the two bit probabilities. For instance, $y[n] = -1$ requires a zero preceded by a one, with probability $(3\/4)(1\/4) = 3\/16$.
+
+  #align(center, table(
+    columns: (auto,) + (4em,) * 4, align: center, stroke: none, inset: 3pt,
+    table.header([$(x[n], x[n-1])$], [$(0,1)$], [$(0,0)$], [$(1,1)$], [$(1,0)$]),
+    table.hline(stroke: 0.5pt),
+    [$v$], [$-1$], [$0$], [$2$], [$3$],
+    [$PP{y[n] = v}$], [$3\/16$], [$9\/16$], [$1\/16$], [$3\/16$],
+  ))
+  Weight each output by its probability to find the mean. Weight its square the same way to find the second moment.
+  #eqalt(
+    "The mean is minus three plus two plus nine, divided by sixteen, or one half. The second moment is three plus four plus twenty-seven, divided by sixteen, or seventeen eighths.",
+    $ EE{y[n]} = (-3+2+9)/16 = 1/2, quad EE{y[n]^2} = (3+4+27)/16 = 17/8. $,
+  )
+  Thus $sigma_y^2 = 17\/8 - (1\/2)^2 = 15\/8$. As a check, each bit has variance $(1\/4)(3\/4) = 3\/16$. The two independent terms contribute $3^2$ and $(-1)^2$ times this variance, giving $(9+1)(3\/16) = 15\/8$.
+]
 
 == (optional) The Matched Filter
 

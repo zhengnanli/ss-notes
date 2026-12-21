@@ -114,6 +114,43 @@ $
   x_o (t) = 1/2 [ x(t) - x(-t) ]
 $
 
+// Homework 2, problem 4 (question/bank.typ, basic_even_odd).
+#example("Splitting a ramp and a plateau into even and odd parts")[
+  #set math.equation(numbering: none)
+  Decompose the signal $x(t)$ below into its even and odd components. Sketch and label carefully the even and odd components.
+
+  *Solution.* Read the left panel of @fig-ramp-parts. For $0 <= t <= 2$, the two values to average are $x(t) = 1$ and $x(-t) = 1 - t$. Their average is $1 - t\/2$ and half their difference is $t\/2$. Reflect the average across the vertical axis. For the odd part, reflect and change the sign. This gives
+  #eqalt(
+    "For absolute t at most two, the even part is one minus absolute t over two, and the odd part is t over two.",
+    $ x_e (t) = 1 - abs(t)/2, quad x_o (t) = t/2, quad |t| <= 2. $,
+  )
+  Both parts vanish outside this interval. Adding them recovers the plateau on the right and the ramp $1+t$ on the left.
+
+  // The three knots specify the signal on [-2, 2]. Extend it by zero on both sides.
+  #let ramp(t) = calc.min(1 + t, 1)
+  #let knots = (-2, 0, 2)
+  #let panel(title, signal) = cdiagram(
+    title: title, xlabel: $t$, width: 5cm, height: 2.5cm,
+    xlim: (-3, 3), ylim: (-1.4, 1.4),
+    xaxis: (ticks: (-2, 2)), yaxis: (ticks: (-1, 1)),
+    lq.plot((-3, -2, ..knots, 2, 3), (0, 0, ..knots.map(signal), 0, 0), mark: none, stroke: series-stroke(0)),
+    lq.place(-2.4, -0.36, align: center, plabel[$-2$]),
+    lq.place(2.3, -0.36, align: center, plabel[$2$]),
+    lq.place(-0.26, 1.22, align: center, plabel[$1$]),
+    lq.place(-0.37, -1, align: center, plabel[$-1$]),
+  )
+  #altfig(
+    alt: "The input rises from minus one at t equals minus two to one at zero, then stays at one through t equals two. Its even part is a triangle of height one. Its odd part is a ramp from minus one to one.",
+    caption: [The signal $x(t)$, its even part $x_e (t)$, and its odd part $x_o (t)$.],
+    grid(
+      columns: 3, column-gutter: 1em,
+      panel($x(t)$, ramp),
+      panel($x_e (t)$, t => (ramp(t) + ramp(-t)) / 2),
+      panel($x_o (t)$, t => (ramp(t) - ramp(-t)) / 2),
+    ),
+  ) <fig-ramp-parts>
+]
+
 === Complex Exponential and Sinusoidal Signals
 
 The continuous-time _complex exponential signal_ is of the form
@@ -994,4 +1031,18 @@ The first of these two properties is known as the _additivity_ property, while t
   To determine whether or not $cal("S")_1$ is linear, we consider two arbitrary inputs $x_1(t)$ and $x_2(t)$, $x_1(t) arrow y_1(t) = t x_1(t)$ and $x_2(t) arrow y_2(t) = t x_2(t)$. Let $x_3(t)$ be a linear combination of $x_1(t)$ and $x_2(t)$, that is $x_3(t) = a x_1(t) + b x_2(t)$, where $a$ and $b$ are arbitrary scalar constants. If $x_3(t)$ is the input to the system $cal("S")_1$, then the corresponding output may be expressed as $y_3(t) = t x_3(t) = t(a x_1(t) + b x_2(t)) = a y_1(t) + b y_2(t)$. Therefore, system $cal("S")_1$ is linear.
 
   However, system $cal("S")_2$ is not linear. Suppose $x_1[n] arrow y_1[n] = 2 x_1[n] + 3$ and $x_2[n] arrow y_2[n] = 2 x_2[n] + 3$. However, the response to $x_3[n] = x_1[n] + x_2[n]$ is $y_3[n] = 2 (x_1[n] + x_2[n]) + 3 eq.not y_1[n] + y_2[n]$. Hence, the system $cal("S")_2$ is not linear.
+]
+
+// Quiz 1, problem 1 (question/bank.typ, properties_circle(properties_dt_time_varying_sum)).
+#example("Testing system properties")[
+  #set math.equation(numbering: none)
+  Determine if the following system is time-invariant, linear, causal, and/or memoryless. Be sure to _justify_ your answer either by applying the definition of the property, showing a mathematical proof, or giving a counter-example.
+  #eqalt(
+    "The output at n equals n times the sum of the current and previous input samples.",
+    $ y[n] = n (x[n] + x[n-1]) $,
+  )
+
+  *Solution.* Take $x[n] = 1$ for all $n$. Delaying this input by one sample leaves it unchanged. The system still gives $2 n$, whereas delaying the original output gives $2(n-1)$. The system is therefore *time varying*.
+
+  The system is *linear* because the factor $n$ distributes over any weighted sum of inputs. It is *causal* because both samples are available at time $n$. It *has memory* because it uses $x[n-1]$.
 ]

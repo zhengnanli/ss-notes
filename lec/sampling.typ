@@ -237,6 +237,43 @@ As the illustrations above show, the shifted replicas do not overlap provided $o
   The frequency $2 omega_M$, which, under the sampling theorem, must be exceeded by the sampling frequency, is commonly referred to as the _Nyquist rate_.
 ]
 
+// Homework 8, problem 5 (question/bank.typ, sampling_alias_frequency).
+#example("Two tones with identical samples")[
+  #set math.equation(numbering: none)
+  What is the observed frequency of a 600 Hz sinusoid after being sampled at a rate of 1100 Hz?
+
+  *Solution.* The highest frequency in the baseband is $1100\/2 = 550$ Hz. Subtracting the sampling frequency from $600$ Hz gives $600-1100 = -500$ Hz. The observed frequency is therefore *500 Hz*. For $x(t) = cos(2 pi dot 600 t)$, set $t = n T = n\/1100$. Subtracting $2 pi n$ from the phase leaves the samples unchanged.
+  #eqalt(
+    "At sample n the cosine of twelve pi n over eleven equals the cosine of minus ten pi n over eleven, which equals the cosine of ten pi n over eleven.",
+    $ x(n T) = cos((12 pi n)/11) = cos((-10 pi n)/11) = cos((10 pi n)/11). $,
+  )
+  This ambiguity is called _aliasing_. @fig-tone-alias shows why a filter operating on the samples alone cannot tell which tone was present.
+
+  #let fs = 1100
+  #let tone(f, t) = calc.cos(2 * calc.pi * f * t / fs)
+  #let times = lq.linspace(0, 11, num: 441)
+  #let samples = range(12)
+  #cdiagram(
+    alt: "A 600 Hz cosine completes six cycles while a 500 Hz cosine completes five. The curves pass through every one of the same twelve sample points.",
+    caption: [The 600 Hz tone (solid) and its 500 Hz alias (dashed). The dots mark samples spaced $T = 1\/1100$ s apart.],
+    title: $x(t)$, xlabel: $t\/T$, width: 13cm, height: 3cm,
+    xlim: (-0.4, 11.6), ylim: (-1.25, 1.2),
+    xaxis: (ticks: samples), yaxis: (ticks: ((-1, $-1$), (1, $1$))),
+    lq.plot(times, times.map(t => tone(600, t)), stroke: series-stroke(0), mark: none),
+    lq.plot(times, times.map(t => tone(fs - 600, t)), stroke: series-stroke(1), mark: none),
+    lq.scatter(samples, samples.map(n => tone(600, n)), mark: "o", color: c-ink, size: (5pt,) * samples.len()),
+  ) <fig-tone-alias>
+]
+
+// Final exam, version 045, question 12 (bubblesheets/exams/fnl.toml, sampling_wagon_wheel).
+#example("The wagon wheel effect")[
+  A wagon wheel with $10$ identical, evenly spaced spokes turns forward at $2$ rotations per second. A camera films it at $30$ frames per second, and the film shows the slowest motion that matches the frames. What does the wheel appear to do on the film?
+
+  *Solution.* The wheel advances $360 degree dot 2\/30 = 24 degree$ per frame. A rotation through $360 degree \/10 = 36 degree$ leaves the pattern unchanged. The same frame would result from a rotation of $24 degree - 36 degree = -12 degree$. This is the smallest possible angular displacement in magnitude.
+
+  At 30 frames per second the apparent motion is $-360 degree$ per second, or *one revolution per second backward*. Equivalently, the camera samples $10 dot 2 = 20$ spoke spacings per second. The alias is $20-30 = -10$ spacings per second. Here the sign gives the direction.
+]
+
 == Reconstruction of a Signal from Its Samples Using Interpolation
 
 To reconstruct the signal from $X_p (j omega)$, all we need to do is to apply an ideal lowpass filter with cutoff frequency $omega_c$ satisfying $omega_M < omega_c < (omega_s - omega_M)$ in the frequency domain, as illustrated below.
@@ -341,6 +378,22 @@ To reconstruct the signal from $X_p (j omega)$, all we need to do is to apply an
       )],
   )],
 )
+
+// Quiz 4, version 045, question 2 (bubblesheets/exams/quiz4.toml, sampling_reconstruction_filter).
+#example("Choosing the cutoff and gain of a reconstruction filter")[
+  A signal $x(t)$ is band-limited, with $X(j omega) = 0$ for $|omega| > 7$ rad/s. It is sampled by an impulse train with period $T = pi \/ 10$ s, giving $x_p (t) = sum_n x(n T) delta(t - n T)$. Which ideal lowpass filter (the gain for $|omega| < omega_c$, and $0$ above) gives back exactly $x(t)$ from $x_p (t)$?
+
+  #align(center, table(
+    columns: (auto,) + (4em,) * 5, align: center, stroke: none, inset: 3pt,
+    table.header([Filter], [A], [B], [C], [D], [E]),
+    table.hline(stroke: 0.5pt),
+    [Gain], [$pi \/ 10$], [$pi \/ 10$], [$pi \/ 10$], [$1$], [$10 \/ pi$],
+    [Cutoff $omega_c$ (rad/s)], [$1$], [$19$], [$11$], [$11$], [$11$],
+  ))
+  *Solution.* The spectral copies are spaced $omega_s = 2 pi\/T = 20$ rad/s apart. The central copy can extend to $7$ rad/s and its neighbor can start at $20-7 = 13$ rad/s. A cutoff of $1$ rad/s could remove part of the signal. A cutoff of $19$ rad/s could admit part of the next copy. Of the choices, only $11$ rad/s lies in the gap.
+
+  The impulse train scales each copy by $1\/T$. To undo this scaling the filter must have gain $T = pi\/10$. Only *filter C* meets both conditions.
+]
 
 Applying a lowpass filter in the frequency domain is equivalent to convolving the signal with a $"sinc"$ function in the time domain, i.e.,
 $

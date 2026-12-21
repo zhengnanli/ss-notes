@@ -299,6 +299,46 @@ To compute $y[n]$ for a specific value of $n$, we employ the "flip, slide, and s
   $
 ]
 
+// Homework 4, problem 1 (question/bank.typ, conv_discrete_ramp_window_peak).
+#example("Finding the peak of a convolution")[
+  #set math.equation(numbering: none)
+  Calculate the convolution between $x[n] = n{u[n+2]-u[n-5]}$ and $h[n] = u[n+1] - u[n-4]$. Plot your answer.
+
+  - What is the peak value of $x[n] star h[n]$, and at what time instance $n$ does the peak occur? Try answering this question without doing an actual convolution.
+  - Suppose the length of $x[n]$ is $M$, and the length of $h[n]$ is $N$. What is the length of the sequence $y[n] = x[n] star h[n]$?
+
+  *Solution.* The input runs from $x[-2] = -2$ to $x[4] = 4$. The factor $h[n-k]$ equals one when $-1 <= n-k <= 3$ and zero elsewhere. Solving for $k$ gives a window of five consecutive samples.
+  #eqalt(
+    "The output at n sums x of k from k equals n minus three through n plus one.",
+    $ y[n] = sum_(k=n-3)^(n+1) x[k]. $,
+  )
+  The four positive samples add to $1+2+3+4 = 10$, so no window can have a larger sum. Exactly two windows include all four and a zero. The window $0 <= k <= 4$ gives $y[3] = 10$. Sliding one place replaces $x[0]$ by $x[5]$, also zero, so $y[4] = 10$ as well.
+
+  The first output index is the sum of the two starting indices. The last is $(M-1)+(N-1)$ samples later, giving a length of $M+N-1$. The indices in @fig-ramp-window run from $-2+(-1)=-3$ through $4+3=7$, a total of $7+5-1=11$ samples.
+
+  To fill in the remaining values, start with $y[-3]=x[-2]=-2$. At each step add the sample entering the window and subtract the one leaving it. This gives $y[n] = y[n-1] + x[n+1] - x[n-4]$.
+
+  #let ns = range(-3, 8)
+  #let input(k) = if -2 <= k and k <= 4 { k } else { 0 }
+  #let ys = ns.map(n => range(n - 3, n + 2).map(input).sum())
+  #align(center, table(
+    columns: (auto,) + (2.4em,) * ns.len(), align: center, stroke: none, inset: 3pt,
+    table.header([$n$], ..ns.map(n => $#n$)),
+    table.hline(stroke: 0.5pt),
+    [$y[n]$], ..ys.map(y => $#y$),
+  ))
+  #cdiagram(
+    alt: "From n equals minus three through seven, the output samples are minus two, minus three, minus three, minus two, zero, five, ten, ten, nine, seven, and four. The output is zero elsewhere.",
+    caption: [The five-sample window sum. The two windows with the largest sum end at $k=4$ and $k=5$.],
+    title: $y[n]$, xlabel: $n$, width: 11cm, height: 3.2cm,
+    xlim: (-4, 8), ylim: (-4, 10.5),
+    xaxis: (ticks: ns), yaxis: (ticks: ((5, $5$), (10, $10$))),
+    lq.stem(ns, ys, stroke: 1.2pt, mark-size: 5pt),
+    ..ns.filter(n => n != 0).map(n => lq.place(n, if n < 0 { 1.35 } else { -1.35 }, align: center, plabel[$#n$])),
+    lq.place(-0.4, -3, align: center, plabel[$-3$]),
+  ) <fig-ramp-window>
+]
+
 == Continuous-Time LTI Systems: The Convolution Integral
 
 === Signal Representation Using Impulses
@@ -391,6 +431,31 @@ Analogous to the discrete-time case, we apply the system to the sifting integral
   $
 
   For $t < 0$: $y(t) = 0$. Therefore: $ y(t) = (1-e^(-a t))/a u(t) $
+]
+
+// Quiz 2, problem 6 and Exam 1, problem 7 (question/bank.typ, lti_continuous_integral).
+#example("Impulse response and response to a pulse")[
+  #set math.equation(numbering: none)
+  Consider an LTI system described by the following relationship
+  #eqalt(
+    "The output is the integral from minus infinity to t of exp of minus three times the difference t minus tau, times x of tau, d tau.",
+    $ y(t) = integral_(-infinity)^t e^(-3(t-tau)) x(tau) "d"tau. $,
+  )
+  - What is the impulse response, $h(tau)$, of this system?
+  - Determine an expression for the output $y(t)$ when the input is $x(t) = u(t) - u(t-3)$.
+  - Is an LTI system with impulse response $h(t) = e^(-3t) u(t+2)$ causal and stable? Justify your answer.
+
+  *Solution.* The upper limit restricts the integral to $t-tau >= 0$. Writing that restriction as $u(t-tau)$ identifies $h(tau) = e^(-3 tau) u(tau)$.
+
+  The pulse restricts the integration variable to the interval from $0$ to $3$. For $t < 0$ there is no overlap, so $y(t) = 0$. For $t >= 0$ the upper limit is $b = min(t, 3)$, so
+  #eqalt(
+    "Integrating from zero to b gives the difference of exp of minus three times t minus b and exp of minus three t, divided by three. The output rises until time three, then decays exponentially.",
+    $
+      y(t) = integral_0^b e^(-3(t-tau)) "d"tau = (e^(-3(t-b)) - e^(-3t))/3
+      = cases((1-e^(-3t))\/3 & quad 0 <= t <= 3, (1-e^(-9)) e^(-3(t-3))\/3 & quad t > 3.)
+    $,
+  )
+  The last question gives a different impulse response. It starts at $t=-2$, so the system is *noncausal*. It is *BIBO stable* because $integral_(-2)^infinity e^(-3t) "d"t = e^6\/3 < infinity$.
 ]
 
 == Properties of Linear Time-Invariant Systems
@@ -709,6 +774,19 @@ One key difference between the discrete-time and continuous-time versions of the
 *System classification*:
 - *FIR (Finite Impulse Response)*: $N = 0$, finite duration $h[n]$
 - *IIR (Infinite Impulse Response)*: $N >= 1$ (recursive); $h[n]$ is in general of infinite duration
+
+// Final exam, version 045, question 10 (bubblesheets/exams/fnl.toml, fir_truncation_estimate).
+#example("Truncating the impulse response of an echo", breakable: false)[
+  #set math.equation(numbering: none)
+  An echo effect is the causal LTI system $y[n] = 1/4 y[n - 1] + x[n]$, with impulse response #box[$h[n] = (1/4)^n u[n]$]. To save computation, it is approximated by the FIR filter that keeps only the first $N$ samples of the impulse response. We have $h_N [n] = h[n]$ for $0 <= n <= N - 1$, and $h_N [n] = 0$ otherwise. For a constant input, the FIR filter's output falls short of the true output. What is the smallest $N$ for which it falls short by at most $1 \/ 500$ of the true output, and what does the approximation still get wrong?
+
+  *Solution.* For a constant input $x[n] = c > 0$, convolution multiplies $c$ by the sum of the filter coefficients. The full output is $y = c\/(1-1\/4) = 4c\/3$. The first omitted sample has index $N$. Summing the missing tail gives
+  #eqalt(
+    "The omitted output equals c times the sum of one quarter to the k from k equals N to infinity. Dividing by the full output of four c over three leaves the relative error four to the minus N.",
+    $ y - y_N = c sum_(k=N)^infinity (1/4)^k = (4c)/3 (1/4)^N, quad (y-y_N)/y = 4^(-N). $,
+  )
+  We need $4^N >= 500$. Since $4^4 = 256 < 500$ and $4^5 = 1024 >= 500$, the minimum is *five samples*, with indices $0$ through $4$. The FIR response is zero from $n=5$ onward. The true echo keeps decaying, so every finite truncation loses part of it.
+]
 
 === Block Diagram Representations
 

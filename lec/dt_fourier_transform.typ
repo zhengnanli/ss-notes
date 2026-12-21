@@ -405,6 +405,21 @@ $
   $
 ]
 
+// Final exam, version 045, question 16 (bubblesheets/exams/fnl.toml, dtft_hilbert).
+#example("The discrete-time Hilbert transformer")[
+  #set math.equation(numbering: none)
+  The discrete-time Hilbert transformer is the LTI system with frequency response $H(e^(j omega)) = -j$ for $0 < omega < pi$, $H(e^(j omega)) = j$ for $-pi < omega < 0$, and $H(e^(j omega)) = 0$ at $omega = 0, plus.minus pi$ (periodic with period $2 pi$). What is its output $y[n]$ for the input #box[$x[n] = cos(7 pi n \/ 4 + pi \/ 4)$]?
+
+  *Solution.* First put the frequency in $[-pi, pi)$. Subtracting $2 pi$ gives $7 pi\/4 - 2 pi = -pi\/4$. With $theta_n = -pi n\/4 + pi\/4$, the input is $x[n] = (e^(j theta_n) + e^(-j theta_n))\/2$.
+
+  The term $e^(j theta_n)$ has frequency $-pi\/4$, so its gain is $j$. The other term has frequency $pi\/4$ and gain $-j$. Adding the outputs gives
+  #eqalt(
+    "The output is j over two times the difference of the exponentials, or minus sine theta sub n. This is minus sine of seven pi n over four plus pi over four.",
+    $ y[n] = j/2 (e^(j theta_n) - e^(-j theta_n)) = -sin theta_n = -sin(7 pi n\/4 + pi\/4). $,
+  )
+  The last step adds $2 pi n$ to the angle. To check the sign, use the even symmetry of cosine to write $x[n] = cos(pi n\/4 - pi\/4)$. At this positive frequency the output is $sin(pi n\/4 - pi\/4)$, the same result.
+]
+
 == The Multiplication Property <sec-dt-multiplication>
 
 As in continuous time, multiplication in the time domain corresponds to convolution in the frequency domain, but the convolution is now _periodic_. Let $z[n] = x[n] y[n]$. Replacing $x[n]$ by its synthesis equation, written with the dummy frequency variable $theta$, gives
@@ -430,6 +445,21 @@ As with the continuous-time convolution, $omega$ is the variable of the result a
       z[n] = x[n] y[n] #ftpair Z(e^(j omega)) = 1/(2 pi) integral_(2 pi) X(e^(j theta)) Y(e^(j(omega - theta))) "d"theta
     $,
   )
+]
+
+// Exam 2, version 045, question 7 (bubblesheets/exams/mdt2.toml, dtft_infer_from_given).
+#example("Recovering a sequence from a periodic convolution", breakable: false)[
+  #set math.equation(numbering: none)
+  The sequence $x[n] = (1\/3)^(|n|)$ has DTFT $X(e^(j omega))$, and a sequence $g[n]$ with DTFT $G(e^(j omega))$ satisfies
+  #eqalt(
+    "The periodic convolution of X and G divided by two pi is two times e to the j omega minus one.",
+    $ 1/(2 pi) integral_(-pi)^pi X(e^(j theta)) G(e^(j (omega - theta))) dif theta = 2 e^(j omega) - 1. $,
+  )
+  Which sequence is $g[n]$?
+
+  *Solution.* The left side is the DTFT of $x[n] g[n]$. On the right, the positive exponent places the impulse at $n=-1$, since $e^(-j omega (-1)) = e^(j omega)$. Thus $x[n] g[n] = 2 delta[n+1] - delta[n]$.
+
+  Divide sample by sample. At $n=-1$ we get $g[-1] = 2\/(1\/3) = 6$, and at $n=0$ we get $g[0] = -1\/1 = -1$. Since $x[n]$ is never zero, all other samples of $g$ must vanish. The unique solution is $g[n] = 6 delta[n+1] - delta[n]$.
 ]
 
 == Tables of Fourier Transform Properties and Basic Fourier Transform Pairs

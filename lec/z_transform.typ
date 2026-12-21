@@ -842,6 +842,23 @@ So the system function of a system described by a difference equation is always 
   as found earlier with the DTFT. Here, though, we can also *see* why the DTFT method worked: both poles are inside the unit circle, so the causal system is stable and its frequency response exists.
 ]
 
+// Question bank (question/bank.typ, ar_pole_stability).
+#example("Poles of an autoregressive process")[
+  #set math.equation(numbering: none)
+  Consider an AR(2) process $x[n] = a_1 x[n - 1] + a_2 x[n - 2] + w[n]$.
+
+  - Write the characteristic equation of the homogeneous part and express the poles of the AR system in terms of $a_1, a_2$.
+  - State the stability (stationarity) condition in terms of pole magnitudes.
+  - For $a_1 = 1.2, a_2 = -0.5$, locate the poles and decide whether the process is stationary.
+
+  *Solution.* Set $w[n]=0$ and substitute $x[n] = z^n$ into the recursion. Factoring out $z^(n-2)$ gives the characteristic equation. Its roots are the poles.
+  #eqalt(
+    "The characteristic equation is z squared minus a sub one z minus a sub two equals zero. Its roots equal a sub one plus or minus the square root of a sub one squared plus four a sub two, all divided by two.",
+    $ z^2 - a_1 z - a_2 = 0, quad z_(1,2) = (a_1 plus.minus sqrt(a_1^2 + 4 a_2))/2. $,
+  )
+  For the causal autoregressive model driven by white noise, both poles must lie inside the unit circle for a stationary solution. Here $z^2 - 1.2 z + 0.5 = 0$ gives $z_(1,2) = 0.6 plus.minus j sqrt(0.14)$. Both have magnitude $sqrt(0.36+0.14) = sqrt(0.5) < 1$, so the process is stationary.
+]
+
 === Block Diagram Representations
 
 The topic on LTI systems drew difference equations with adders, multipliers, and unit delays. In the z-domain, a unit delay is multiplication by $z^(-1)$, and @z-lccde suggests splitting $H(z)$ into two cascaded pieces,
